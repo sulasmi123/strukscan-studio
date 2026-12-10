@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>StrukScan Studio</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--line:#e5eaf2;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:20px;margin:0}header small{color:#cbd5e1}
+main{max-width:1100px;margin:20px auto;padding:0 14px 40px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--text);padding:10px 14px;border-radius:12px;font-weight:650}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #14213d08}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;color:var(--text)}
+textarea{min-height:100px;resize:vertical}
+button{cursor:pointer;font:inherit}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700}.btn.secondary{background:#e8eefc;color:#1d4ed8}.btn.dark{background:var(--navy)}.btn.danger{background:#fee2e2;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{color:var(--muted);font-size:13px}.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;margin:10px 0}
+.success{color:var(--green);font-weight:650}.dangerText{color:var(--red)}
+.stat{font-size:24px;font-weight:800}.receipt{font-family:monospace;max-width:360px;border:1px dashed #94a3b8;padding:14px;margin-top:12px;background:#fff}
+.receipt p{margin:4px 0}.receipt hr{border:0;border-top:1px dashed #94a3b8}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.card{padding:15px}}
+@media print{
+ body{background:#fff}header,.tabs,.no-print,footer{display:none!important}main{margin:0;padding:0}.panel{display:none!important}#kasir.panel{display:block!important}.card{border:0;box-shadow:none;padding:0}
+ .receipt{width:58mm;max-width:58mm;border:0;margin:0;padding:0;font-size:11px;color:#000}
+ @page{size:58mm auto;margin:3mm}
+}
+</style>
+</head>
+<body>
+<header><div><h1>🧾 StrukScan Studio</h1><small>Aplikasi kasir, struk, dan pembaca bukti transfer</small></div><small id="storeHeader">Toko belum diatur</small></header>
+<main>
+<nav class="tabs no-print" aria-label="Navigasi">
+<button class="active" data-tab="kasir">Kasir & Struk</button>
+<button data-tab="scan">Scan OCR</button>
+<button data-tab="token">Token Listrik</button>
+<button data-tab="tagihan">Cek Tagihan</button>
+<button data-tab="transfer">Bukti Transfer</button>
+<button data-tab="riwayat">Riwayat</button>
+<button data-tab="pengaturan">Pengaturan</button>
+</nav>
+
+<section id="kasir" class="panel active">
+<div class="card no-print"><h2>Transaksi baru</h2>
+<div class="grid">
+<div><label>Nama pelanggan</label><input id="customer" placeholder="Opsional"></div>
+<div><label>Nama produk / layanan</label><input id="product" placeholder="Contoh: Pulsa 10.000"></div>
+<div><label>Jumlah</label><input id="qty" type="number" min="1" value="1"></div>
+<div><label>Harga satuan (Rp)</label><input id="price" type="number" min="0" placeholder="0"></div>
+<div><label>Metode pembayaran</label><select id="payment"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Lainnya</option></select></div>
+</div>
+<div class="actions"><button class="btn" id="addSale">Tambahkan & buat struk</button><button class="btn secondary" id="clearSale">Kosongkan</button></div>
+</div>
+<div class="card"><h2>Pratinjau struk 58 mm</h2><div id="receipt" class="receipt"><center><b id="rStore">STRUKSCAN STUDIO</b><p id="rAddress">Alamat toko</p></center><hr><p id="rDate"></p><p>Pelanggan: <span id="rCustomer">-</span></p><p id="rProduct">Belum ada transaksi</p><hr><p>Total: <b id="rTotal">Rp0</b></p><p>Bayar: <span id="rPayment">-</span></p><hr><center>Terima kasih</center></div><div class="actions no-print"><button class="btn" onclick="window.print()">Cetak struk</button></div></div>
+</section>
+
+<section id="scan" class="panel">
+<div class="card"><h2>Scan bukti transfer otomatis (OCR)</h2>
+<div class="notice">Pilih gambar bukti transfer. OCR akan membaca teks di browser. Hasil pembacaan bukan bukti bahwa pembayaran benar-benar masuk; tetap cocokkan dengan mutasi rekening atau aplikasi resmi.</div>
+<label>Foto / screenshot bukti transfer</label><input id="ocrFile" type="file" accept="image/*">
+<div class="actions"><button class="btn" id="runOCR">Mulai scan OCR</button></div>
+<p id="ocrStatus" class="muted">Mesin OCR dimuat saat dibutuhkan. Koneksi internet diperlukan untuk mengambil pustaka dan data bahasa pertama kali.</p>
+<label>Hasil teks OCR</label><textarea id="ocrText" placeholder="Hasil pembacaan akan muncul di sini..."></textarea>
+<div class="grid">
+<div><label>Nominal terdeteksi (perkiraan)</label><input id="ocrAmount" placeholder="Belum terdeteksi"></div>
+<div><label>Tanggal / waktu (teks terdeteksi)</label><input id="ocrDate" placeholder="Isi jika terbaca"></div>
+</div>
+<div class="actions"><button class="btn secondary" id="saveOCR">Simpan catatan scan</button></div>
+</div>
+</section>
+
+<section id="token" class="panel"><div class="card"><h2>Detail Token Listrik</h2><p class="muted">Formulir sengaja dikosongkan secara default.</p><label>Nama pelanggan</label><input id="tokenName"><label>Nomor meter / ID pelanggan</label><input id="tokenMeter"><label>Nominal token</label><input id="tokenValue"><label>Nomor token listrik</label><textarea id="tokenNumber"></textarea><div class="actions"><button class="btn secondary" data-save-fields="token">Simpan detail</button><button class="btn secondary" data-clear-fields="token">Kosongkan</button></div></div></section>
+
+<section id="tagihan" class="panel"><div class="card"><h2>Detail Cek Tagihan</h2><p class="muted">Formulir sengaja dikosongkan secara default.</p><label>Nama pelanggan</label><input id="billName"><label>ID pelanggan / nomor pelanggan</label><input id="billId"><label>Jenis tagihan</label><input id="billType"><label>Periode</label><input id="billPeriod"><label>Nominal tagihan</label><input id="billAmount"><div class="actions"><button class="btn secondary" data-save-fields="bill">Simpan detail</button><button class="btn secondary" data-clear-fields="bill">Kosongkan</button></div></div></section>
+
+<section id="transfer" class="panel"><div class="card"><h2>Detail Bukti Transfer</h2><p class="muted">Formulir sengaja dikosongkan secara default.</p><label>Nama pengirim</label><input id="transferSender"><label>Bank / e-wallet</label><input id="transferBank"><label>Nominal transfer</label><input id="transferAmount"><label>Nomor referensi</label><input id="transferRef"><label>Catatan</label><textarea id="transferNote"></textarea><div class="actions"><button class="btn secondary" data-save-fields="transfer">Simpan detail</button><button class="btn secondary" data-clear-fields="transfer">Kosongkan</button></div></div></section>
+
+<section id="riwayat" class="panel"><div class="card"><h2>Riwayat transaksi & scan</h2><div id="historyList" class="muted">Belum ada riwayat.</div><div class="actions no-print"><button class="btn secondary" id="exportData">Ekspor cadangan JSON</button><button class="btn secondary" id="importButton">Impor cadangan JSON</button><input class="hidden" id="importFile" type="file" accept="application/json"><button class="btn danger" id="clearHistory">Hapus semua riwayat</button></div></div></section>
+
+<section id="pengaturan" class="panel"><div class="card"><h2>Identitas toko</h2><label>Nama toko</label><input id="storeName" placeholder="Nama toko"><label>Alamat</label><textarea id="storeAddress" placeholder="Alamat toko"></textarea><label>Nomor telepon</label><input id="storePhone" placeholder="Nomor telepon"><div class="actions"><button class="btn" id="saveStore">Simpan identitas toko</button></div><p class="muted">Identitas disimpan di penyimpanan browser perangkat ini.</p></div><div class="card"><h3>Cadangan data</h3><p class="muted">Data tersimpan lokal pada browser. Hapus data browser atau ganti perangkat dapat menghilangkannya. Ekspor cadangan secara berkala.</p></div></section>
+</main>
+<footer>StrukScan Studio • Versi awal GitHub Pages • Data disimpan lokal di perangkat</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='strukscan_studio_v1';
+let db={store:{name:'',address:'',phone:''},history:[]};
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object')db={...db,...x,store:{...db.store,...(x.store||{})}}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));}
+function money(n){return 'Rp'+(Number(n)||0).toLocaleString('id-ID')}
+function showStore(){ $('storeHeader').textContent=db.store.name||'Toko belum diatur';$('rStore').textContent=db.store.name||'STRUKSCAN STUDIO';$('rAddress').textContent=[db.store.address,db.store.phone].filter(Boolean).join(' • ')||' '; }
+function renderHistory(){const el=$('historyList');if(!db.history.length){el.textContent='Belum ada riwayat.';return}el.innerHTML='';db.history.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='item';const title=document.createElement('b');title.textContent=x.type+' • '+(x.label||'Catatan');const meta=document.createElement('div');meta.className='muted';meta.textContent=new Date(x.time).toLocaleString('id-ID')+(x.amount?' • '+money(x.amount):'');d.append(title,meta);el.append(d)})}
+function record(type,label,amount,extra={}){db.history.push({type,label,amount,time:new Date().toISOString(),...extra});persist();renderHistory()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('saveStore').onclick=()=>{db.store={name:$('storeName').value.trim(),address:$('storeAddress').value.trim(),phone:$('storePhone').value.trim()};persist();showStore();alert('Identitas toko tersimpan di perangkat ini.')};
+$('addSale').onclick=()=>{const p=$('product').value.trim(),q=Number($('qty').value),price=Number($('price').value);if(!p||q<1||price<0||!Number.isFinite(price)){alert('Isi produk, jumlah, dan harga dengan benar.');return}const total=q*price;$('rDate').textContent=new Date().toLocaleString('id-ID');$('rCustomer').textContent=$('customer').value||'-';$('rProduct').textContent=p+' x'+q+' @ '+money(price);$('rTotal').textContent=money(total);$('rPayment').textContent=$('payment').value;record('Penjualan',p,total,{qty:q,payment:$('payment').value});};
+$('clearSale').onclick=()=>['customer','product','price'].forEach(id=>$(id).value='');
+document.querySelectorAll('[data-clear-fields]').forEach(b=>b.onclick=()=>{const map={token:['tokenName','tokenMeter','tokenValue','tokenNumber'],bill:['billName','billId','billType','billPeriod','billAmount'],transfer:['transferSender','transferBank','transferAmount','transferRef','transferNote']};map[b.dataset.clearFields].forEach(id=>$(id).value='')});
+document.querySelectorAll('[data-save-fields]').forEach(b=>b.onclick=()=>{const section=b.dataset.saveFields;const ids={token:['tokenName','tokenMeter','tokenValue','tokenNumber'],bill:['billName','billId','billType','billPeriod','billAmount'],transfer:['transferSender','transferBank','transferAmount','transferRef','transferNote']}[section];const values=ids.map(id=>$(id).value.trim());record('Detail '+section,values.filter(Boolean).join(' • ')||'(kosong)',0);alert('Catatan disimpan di riwayat.')});
+$('runOCR').onclick=async()=>{const f=$('ocrFile').files[0];if(!f){alert('Pilih gambar terlebih dahulu.');return}const status=$('ocrStatus');status.textContent='Menyiapkan mesin OCR...';$('runOCR').disabled=true;try{if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(Error('Pustaka OCR tidak dapat dimuat. Periksa koneksi internet.'));document.head.appendChild(s)})}const result=await Tesseract.recognize(f,'eng',{logger:m=>{if(m.status)status.textContent=m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'%':'')}});const text=result.data.text||'';$('ocrText').value=text;const amounts=[...text.matchAll(/(?:rp\\s*)?([0-9][0-9.,\\s]{3,})/gi)].map(m=>m[1].replace(/[.,\\s]/g,'' )).map(Number).filter(n=>n>=1000&&n<1000000000);$('ocrAmount').value=amounts.length?money(Math.max(...amounts)):'Belum terdeteksi';const date=(text.match(/\\b\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}\\b/)||[])[0]||'';$('ocrDate').value=date;status.textContent='Scan selesai. Periksa dan koreksi hasil bacaan secara manual.';}catch(e){status.textContent='Gagal: '+e.message;}finally{$('runOCR').disabled=false}};
+$('saveOCR').onclick=()=>{const t=$('ocrText').value.trim();if(!t){alert('Belum ada hasil scan.');return}record('Scan OCR',$('ocrAmount').value||'Hasil OCR',0,{text:t.slice(0,3000)});alert('Catatan scan disimpan di riwayat.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cadangan-strukscan.json';a.click();URL.revokeObjectURL(a.href)};
+$('importButton').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||typeof x!=='object'||!Array.isArray(x.history)||!x.store)throw Error();db=x;persist();showStore();renderHistory();alert('Cadangan berhasil diimpor.')}catch(err){alert('File cadangan tidak valid.')}e.target.value=''};
+$('clearHistory').onclick=()=>{if(confirm('Hapus seluruh riwayat?')){db.history=[];persist();renderHistory()}};
+load();showStore();renderHistory();$('rDate').textContent=new Date().toLocaleString('id-ID');
+</script>
+</body></html>
